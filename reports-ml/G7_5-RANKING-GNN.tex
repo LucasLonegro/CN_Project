@@ -1,0 +1,388 @@
+
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,mathtools,booktabs,adjustbox}
+\usepackage[left=1.5cm,right=2cm,top=1.5cm,bottom=2cm]{geometry}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+\definecolor{working}{RGB}{66,133,244}
+\definecolor{guard}{RGB}{150,150,150}
+\definecolor{scalelow}{RGB}{46,204,113}
+\definecolor{scalemid}{RGB}{241,196,15}
+\definecolor{scalehigh}{RGB}{231,76,60}
+\setlength\parindent{0pt}
+\tikzset{
+  netnode/.style={circle,draw,thick,fill=gray!10,minimum size=7mm,inner sep=1pt},
+  linklabel/.style={font=\scriptsize,inner sep=1pt,fill=white,fill opacity=.9,text opacity=1}
+}
+
+\title{G7-5 - No Protection - Ranking and GNN repair}
+\date{}\author{}
+\begin{document}\maketitle
+\section*{Topology}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[>={Stealth[length=2mm]}]
+\node[netnode] (S1) at (1.500,6.800) {1};
+\node[netnode] (S2) at (0.000,3.400) {2};
+\node[netnode] (S3) at (3.000,3.400) {3};
+\node[netnode] (S4) at (1.500,0.000) {4};
+\node[netnode] (S5) at (4.500,0.000) {5};
+\node[netnode] (S6) at (6.000,3.400) {6};
+\node[netnode] (S7) at (7.500,0.000) {7};
+\draw[thick] (S1) to node[linklabel] {114} (S2);
+\draw[thick] (S1) to node[linklabel] {120} (S3);
+\draw[thick] (S2) to node[linklabel] {157} (S3);
+\draw[thick] (S2) to node[linklabel] {306} (S4);
+\draw[thick] (S3) to node[linklabel] {298} (S4);
+\draw[thick] (S3) to node[linklabel] {258} (S5);
+\draw[thick] (S3) to node[linklabel] {316} (S6);
+\draw[thick] (S4) to node[linklabel] {174} (S5);
+\draw[thick] (S5) to node[linklabel] {353} (S6);
+\draw[thick] (S5) to node[linklabel] {275} (S7);
+\draw[thick] (S6) to node[linklabel] {224} (S7);
+\end{tikzpicture}\end{adjustbox}\end{center}
+\section*{Performance Parameters}
+\begin{center}
+\begin{tabular}{lr}\toprule
+Highest link load & 835 Gb/s \\
+Demands served & 42 / 42 \\
+Highest used FSU & 26 / 320 \\
+Total payload FSUs across demands & 186 \\
+Transponder cost & 118.8 \\
+SC-DP-QPSK transponders & 2 \\
+SC-DP-16QAM transponders & 32 \\
+DP-16QAM transponders & 14 \\
+\bottomrule\end{tabular}
+\end{center}
+\clearpage
+\section*{Link Load Map}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[>={Stealth[length=2mm]}]
+\node[netnode] (S1) at (1.987,7.400) {1};
+\node[netnode] (S2) at (0.000,3.700) {2};
+\node[netnode] (S3) at (3.975,3.700) {3};
+\node[netnode] (S4) at (1.987,0.000) {4};
+\node[netnode] (S5) at (5.962,0.000) {5};
+\node[netnode] (S6) at (7.950,3.700) {6};
+\node[netnode] (S7) at (9.938,0.000) {7};
+\draw[line width=1.3pt,draw=scalehigh!36.5!scalemid,->] (S1) to[bend left=14] node[linklabel,auto] {570} (S2);
+\draw[line width=1.3pt,draw=scalehigh!30.3!scalemid,->] (S1) to[bend left=14] node[linklabel,auto] {544} (S3);
+\draw[line width=1.3pt,draw=scalehigh!42.8!scalemid,->] (S2) to[bend left=14] node[linklabel,auto] {596} (S1);
+\draw[line width=1.3pt,draw=scalehigh!71.0!scalemid,->] (S2) to[bend left=14] node[linklabel,auto] {714} (S3);
+\draw[line width=1.3pt,draw=scalehigh!81.1!scalemid,->] (S2) to[bend left=14] node[linklabel,auto] {756} (S4);
+\draw[line width=1.3pt,draw=scalehigh!60.5!scalemid,->] (S3) to[bend left=14] node[linklabel,auto] {670} (S1);
+\draw[line width=1.3pt,draw=scalehigh!86.3!scalemid,->] (S3) to[bend left=14] node[linklabel,auto] {778} (S2);
+\draw[line width=1.3pt,draw=scalehigh!10.7!scalemid,->] (S3) to[bend left=14] node[linklabel,auto] {462} (S4);
+\draw[line width=1.3pt,draw=scalehigh!85.4!scalemid,->] (S3) to[bend left=14] node[linklabel,auto] {774} (S5);
+\draw[line width=1.3pt,draw=scalehigh!91.1!scalemid,->] (S3) to[bend left=14] node[linklabel,auto] {798} (S6);
+\draw[line width=1.3pt,draw=scalehigh!85.1!scalemid,->] (S4) to[bend left=14] node[linklabel,auto] {773} (S2);
+\draw[line width=1.3pt,draw=scalemid!87.4!scalelow,->] (S4) to[bend left=14] node[linklabel,auto] {365} (S3);
+\draw[line width=1.3pt,draw=scalehigh!71.0!scalemid,->] (S4) to[bend left=14] node[linklabel,auto] {714} (S5);
+\draw[line width=1.3pt,draw=scalehigh!96.4!scalemid,->] (S5) to[bend left=14] node[linklabel,auto] {820} (S3);
+\draw[line width=1.3pt,draw=scalehigh!100.0!scalemid,->] (S5) to[bend left=14] node[linklabel,auto] {835} (S4);
+\draw[line width=1.3pt,draw=scalehigh!34.9!scalemid,->] (S5) to[bend left=14] node[linklabel,auto] {563} (S6);
+\draw[line width=1.3pt,draw=scalehigh!30.3!scalemid,->] (S5) to[bend left=14] node[linklabel,auto] {544} (S7);
+\draw[line width=1.3pt,draw=scalehigh!89.9!scalemid,->] (S6) to[bend left=14] node[linklabel,auto] {793} (S3);
+\draw[line width=1.3pt,draw=scalehigh!44.0!scalemid,->] (S6) to[bend left=14] node[linklabel,auto] {601} (S5);
+\draw[line width=1.3pt,draw=scalehigh!20.0!scalemid,->] (S6) to[bend left=14] node[linklabel,auto] {501} (S7);
+\draw[line width=1.3pt,draw=scalehigh!58.3!scalemid,->] (S7) to[bend left=14] node[linklabel,auto] {661} (S5);
+\draw[line width=1.3pt,draw=scalehigh!34.9!scalemid,->] (S7) to[bend left=14] node[linklabel,auto] {563} (S6);
+\end{tikzpicture}\end{adjustbox}\end{center}
+\begin{center}\begin{tikzpicture}
+\shade[left color=scalelow,right color=scalemid] (0,0) rectangle (3,.3);
+\shade[left color=scalemid,right color=scalehigh] (3,0) rectangle (6,.3);
+\draw[gray] (0,0) rectangle (6,.3);
+\node[below,font=\scriptsize] at (0,0) {0};
+\node[below,font=\scriptsize] at (6,0) {835};
+\node[left,font=\small] at (0,.15) {Load (Gb/s)};
+\end{tikzpicture}\end{center}
+\section*{Link Load Distribution}
+\begin{center}\begin{tikzpicture}
+\begin{axis}[ybar,width=.98\linewidth,height=6.3cm,ymin=0,ymajorgrids,grid style={gray!25},axis lines*=left,enlarge x limits={abs=.65},xtick=data,major x tick style={draw=none},x tick label style={rotate=90,font=\scriptsize},
+bar width=17.65pt,ylabel={Links},xlabel={Link load (Gb/s)},xticklabels={0-50,50-100,100-150,150-200,200-250,250-300,300-350,350-400,400-450,450-500,500-550,550-600,600-650,650-700,700-750,750-800,800-850}]
+\addplot[fill=working,draw=none] coordinates {(0,0) (1,0) (2,0) (3,0) (4,0) (5,0) (6,0) (7,1) (8,0) (9,1) (10,3) (11,4) (12,1) (13,2) (14,2) (15,6) (16,2)};
+\end{axis}\end{tikzpicture}\end{center}
+\clearpage
+\section*{Spectrum Occupancy}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=0.051562cm,y=-.32cm]
+\fill[gray!8] (0,0) rectangle (320,22);
+\fill[working] (0,0) rectangle (6,1);
+\fill[guard] (6,0) rectangle (7,1);
+\fill[working] (14,0) rectangle (17,1);
+\fill[guard] (17,0) rectangle (18,1);
+\fill[working] (7,0) rectangle (10,1);
+\fill[guard] (10,0) rectangle (11,1);
+\node[left,font=\scriptsize] at (0,0.5) {1\(\to\)2};
+\fill[working] (7,1) rectangle (13,2);
+\fill[guard] (13,1) rectangle (14,2);
+\fill[working] (14,1) rectangle (17,2);
+\fill[guard] (17,1) rectangle (18,2);
+\fill[working] (0,1) rectangle (3,2);
+\fill[guard] (3,1) rectangle (4,2);
+\node[left,font=\scriptsize] at (0,1.5) {1\(\to\)3};
+\fill[working] (0,2) rectangle (6,3);
+\fill[guard] (6,2) rectangle (7,3);
+\fill[working] (7,2) rectangle (13,3);
+\fill[guard] (13,2) rectangle (14,3);
+\fill[working] (21,2) rectangle (24,3);
+\fill[guard] (24,2) rectangle (25,3);
+\node[left,font=\scriptsize] at (0,2.5) {2\(\to\)1};
+\fill[working] (7,3) rectangle (10,4);
+\fill[guard] (10,3) rectangle (11,4);
+\fill[working] (14,3) rectangle (17,4);
+\fill[guard] (17,3) rectangle (18,4);
+\fill[working] (18,3) rectangle (21,4);
+\fill[guard] (21,3) rectangle (22,4);
+\fill[working] (22,3) rectangle (25,4);
+\fill[guard] (25,3) rectangle (26,4);
+\node[left,font=\scriptsize] at (0,3.5) {2\(\to\)3};
+\fill[working] (0,4) rectangle (6,5);
+\fill[guard] (6,4) rectangle (7,5);
+\fill[working] (7,4) rectangle (13,5);
+\fill[guard] (13,4) rectangle (14,5);
+\fill[working] (14,4) rectangle (17,5);
+\fill[guard] (17,4) rectangle (18,5);
+\fill[working] (18,4) rectangle (21,5);
+\fill[guard] (21,4) rectangle (22,5);
+\node[left,font=\scriptsize] at (0,4.5) {2\(\to\)4};
+\fill[working] (0,5) rectangle (6,6);
+\fill[guard] (6,5) rectangle (7,6);
+\fill[working] (14,5) rectangle (17,6);
+\fill[guard] (17,5) rectangle (18,6);
+\fill[working] (7,5) rectangle (10,6);
+\fill[guard] (10,5) rectangle (11,6);
+\node[left,font=\scriptsize] at (0,5.5) {3\(\to\)1};
+\fill[working] (14,6) rectangle (20,7);
+\fill[guard] (20,6) rectangle (21,7);
+\fill[working] (7,6) rectangle (13,7);
+\fill[guard] (13,6) rectangle (14,7);
+\fill[working] (0,6) rectangle (3,7);
+\fill[guard] (3,6) rectangle (4,7);
+\fill[working] (21,6) rectangle (24,7);
+\fill[guard] (24,6) rectangle (25,7);
+\node[left,font=\scriptsize] at (0,6.5) {3\(\to\)2};
+\fill[working] (0,7) rectangle (6,8);
+\fill[guard] (6,7) rectangle (7,8);
+\fill[working] (7,7) rectangle (13,8);
+\fill[guard] (13,7) rectangle (14,8);
+\node[left,font=\scriptsize] at (0,7.5) {3\(\to\)4};
+\fill[working] (0,8) rectangle (6,9);
+\fill[guard] (6,8) rectangle (7,9);
+\fill[working] (7,8) rectangle (13,9);
+\fill[guard] (13,8) rectangle (14,9);
+\fill[working] (14,8) rectangle (17,9);
+\fill[guard] (17,8) rectangle (18,9);
+\fill[working] (22,8) rectangle (25,9);
+\fill[guard] (25,8) rectangle (26,9);
+\node[left,font=\scriptsize] at (0,8.5) {3\(\to\)5};
+\fill[working] (0,9) rectangle (6,10);
+\fill[guard] (6,9) rectangle (7,10);
+\fill[working] (14,9) rectangle (17,10);
+\fill[guard] (17,9) rectangle (18,10);
+\fill[working] (18,9) rectangle (21,10);
+\fill[guard] (21,9) rectangle (22,10);
+\fill[working] (22,9) rectangle (25,10);
+\fill[guard] (25,9) rectangle (26,10);
+\node[left,font=\scriptsize] at (0,9.5) {3\(\to\)6};
+\fill[working] (0,10) rectangle (6,11);
+\fill[guard] (6,10) rectangle (7,11);
+\fill[working] (14,10) rectangle (20,11);
+\fill[guard] (20,10) rectangle (21,11);
+\fill[working] (7,10) rectangle (10,11);
+\fill[guard] (10,10) rectangle (11,11);
+\fill[working] (21,10) rectangle (24,11);
+\fill[guard] (24,10) rectangle (25,11);
+\node[left,font=\scriptsize] at (0,10.5) {4\(\to\)2};
+\fill[working] (0,11) rectangle (6,12);
+\fill[guard] (6,11) rectangle (7,12);
+\fill[working] (18,11) rectangle (21,12);
+\fill[guard] (21,11) rectangle (22,12);
+\node[left,font=\scriptsize] at (0,11.5) {4\(\to\)3};
+\fill[working] (14,12) rectangle (17,13);
+\fill[guard] (17,12) rectangle (18,13);
+\fill[working] (0,12) rectangle (3,13);
+\fill[guard] (3,12) rectangle (4,13);
+\fill[working] (4,12) rectangle (7,13);
+\fill[guard] (7,12) rectangle (8,13);
+\fill[working] (18,12) rectangle (21,13);
+\fill[guard] (21,12) rectangle (22,13);
+\node[left,font=\scriptsize] at (0,12.5) {4\(\to\)5};
+\fill[working] (0,13) rectangle (6,14);
+\fill[guard] (6,13) rectangle (7,14);
+\fill[working] (14,13) rectangle (20,14);
+\fill[guard] (20,13) rectangle (21,14);
+\fill[working] (7,13) rectangle (13,14);
+\fill[guard] (13,13) rectangle (14,14);
+\fill[working] (21,13) rectangle (24,14);
+\fill[guard] (24,13) rectangle (25,14);
+\node[left,font=\scriptsize] at (0,13.5) {5\(\to\)3};
+\fill[working] (0,14) rectangle (6,15);
+\fill[guard] (6,14) rectangle (7,15);
+\fill[working] (7,14) rectangle (13,15);
+\fill[guard] (13,14) rectangle (14,15);
+\fill[working] (14,14) rectangle (20,15);
+\fill[guard] (20,14) rectangle (21,15);
+\fill[working] (21,14) rectangle (24,15);
+\fill[guard] (24,14) rectangle (25,15);
+\node[left,font=\scriptsize] at (0,14.5) {5\(\to\)4};
+\fill[working] (0,15) rectangle (6,16);
+\fill[guard] (6,15) rectangle (7,16);
+\fill[working] (7,15) rectangle (10,16);
+\fill[guard] (10,15) rectangle (11,16);
+\fill[working] (18,15) rectangle (21,16);
+\fill[guard] (21,15) rectangle (22,16);
+\node[left,font=\scriptsize] at (0,15.5) {5\(\to\)6};
+\fill[working] (7,16) rectangle (13,17);
+\fill[guard] (13,16) rectangle (14,17);
+\fill[working] (0,16) rectangle (3,17);
+\fill[guard] (3,16) rectangle (4,17);
+\fill[working] (22,16) rectangle (25,17);
+\fill[guard] (25,16) rectangle (26,17);
+\node[left,font=\scriptsize] at (0,16.5) {5\(\to\)7};
+\fill[working] (0,17) rectangle (6,18);
+\fill[guard] (6,17) rectangle (7,18);
+\fill[working] (7,17) rectangle (13,18);
+\fill[guard] (13,17) rectangle (14,18);
+\fill[working] (14,17) rectangle (17,18);
+\fill[guard] (17,17) rectangle (18,18);
+\fill[working] (18,17) rectangle (21,18);
+\fill[guard] (21,17) rectangle (22,18);
+\node[left,font=\scriptsize] at (0,17.5) {6\(\to\)3};
+\fill[working] (0,18) rectangle (6,19);
+\fill[guard] (6,18) rectangle (7,19);
+\fill[working] (14,18) rectangle (20,19);
+\fill[guard] (20,18) rectangle (21,19);
+\fill[working] (7,18) rectangle (10,19);
+\fill[guard] (10,18) rectangle (11,19);
+\node[left,font=\scriptsize] at (0,18.5) {6\(\to\)5};
+\fill[working] (0,19) rectangle (6,20);
+\fill[guard] (6,19) rectangle (7,20);
+\fill[working] (7,19) rectangle (10,20);
+\fill[guard] (10,19) rectangle (11,20);
+\fill[working] (22,19) rectangle (25,20);
+\fill[guard] (25,19) rectangle (26,20);
+\node[left,font=\scriptsize] at (0,19.5) {6\(\to\)7};
+\fill[working] (7,20) rectangle (13,21);
+\fill[guard] (13,20) rectangle (14,21);
+\fill[working] (0,20) rectangle (6,21);
+\fill[guard] (6,20) rectangle (7,21);
+\fill[working] (14,20) rectangle (20,21);
+\fill[guard] (20,20) rectangle (21,21);
+\node[left,font=\scriptsize] at (0,20.5) {7\(\to\)5};
+\fill[working] (0,21) rectangle (6,22);
+\fill[guard] (6,21) rectangle (7,22);
+\fill[working] (7,21) rectangle (10,22);
+\fill[guard] (10,21) rectangle (11,22);
+\fill[working] (18,21) rectangle (21,22);
+\fill[guard] (21,21) rectangle (22,22);
+\node[left,font=\scriptsize] at (0,21.5) {7\(\to\)6};
+\draw[gray!40] (0,0) -- (0,22);
+\node[below,font=\scriptsize] at (0,22) {0};
+\draw[gray!40] (40,0) -- (40,22);
+\node[below,font=\scriptsize] at (40,22) {40};
+\draw[gray!40] (80,0) -- (80,22);
+\node[below,font=\scriptsize] at (80,22) {80};
+\draw[gray!40] (120,0) -- (120,22);
+\node[below,font=\scriptsize] at (120,22) {120};
+\draw[gray!40] (160,0) -- (160,22);
+\node[below,font=\scriptsize] at (160,22) {160};
+\draw[gray!40] (200,0) -- (200,22);
+\node[below,font=\scriptsize] at (200,22) {200};
+\draw[gray!40] (240,0) -- (240,22);
+\node[below,font=\scriptsize] at (240,22) {240};
+\draw[gray!40] (280,0) -- (280,22);
+\node[below,font=\scriptsize] at (280,22) {280};
+\draw[gray!40] (320,0) -- (320,22);
+\node[below,font=\scriptsize] at (320,22) {320};
+\draw[gray] (0,0) rectangle (320,22);
+\end{tikzpicture}\end{adjustbox}\par\medskip
+\textcolor{working}{\rule{1em}{.65em}} Working \quad\textcolor{guard}{\rule{1em}{.65em}} Guard band \quad (FSU offsets)
+\end{center}
+\clearpage
+\section*{Path Length Distribution}
+\begin{center}\begin{tikzpicture}
+\begin{axis}[ybar,width=.98\linewidth,height=6.3cm,ymin=0,ymajorgrids,grid style={gray!25},axis lines*=left,enlarge x limits={abs=.65},xtick=data,major x tick style={draw=none},x tick label style={rotate=90,font=\scriptsize},
+bar width=22.00pt,ylabel={Demands},xlabel={Path length (km)},xticklabels={0-200,200-400,400-600,600-800,800-1000}]
+\addplot[fill=working,draw=none] coordinates {(0,4) (1,15) (2,17) (3,5) (4,1)};
+\end{axis}\end{tikzpicture}\end{center}
+\clearpage
+\section*{Utilization Entropy}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[>={Stealth[length=2mm]}]
+\node[netnode] (S1) at (1.987,7.400) {1};
+\node[netnode] (S2) at (0.000,3.700) {2};
+\node[netnode] (S3) at (3.975,3.700) {3};
+\node[netnode] (S4) at (1.987,0.000) {4};
+\node[netnode] (S5) at (5.962,0.000) {5};
+\node[netnode] (S6) at (7.950,3.700) {6};
+\node[netnode] (S7) at (9.938,0.000) {7};
+\draw[line width=1.3pt,draw=black,->] (S1) to[bend left=14] node[linklabel,auto] {0.016} (S2);
+\draw[line width=1.3pt,draw=black,->] (S1) to[bend left=14] node[linklabel,auto] {0.016} (S3);
+\draw[line width=1.3pt,draw=black,->] (S2) to[bend left=14] node[linklabel,auto] {0.016} (S1);
+\draw[line width=1.3pt,draw=black,->] (S2) to[bend left=14] node[linklabel,auto] {0.025} (S3);
+\draw[line width=1.3pt,draw=black,->] (S2) to[bend left=14] node[linklabel,auto] {0.022} (S4);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.016} (S1);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.022} (S2);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.009} (S4);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.022} (S5);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.022} (S6);
+\draw[line width=1.3pt,draw=black,->] (S4) to[bend left=14] node[linklabel,auto] {0.022} (S2);
+\draw[line width=1.3pt,draw=black,->] (S4) to[bend left=14] node[linklabel,auto] {0.009} (S3);
+\draw[line width=1.3pt,draw=black,->] (S4) to[bend left=14] node[linklabel,auto] {0.022} (S5);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.022} (S3);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.022} (S4);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.016} (S6);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.016} (S7);
+\draw[line width=1.3pt,draw=black,->] (S6) to[bend left=14] node[linklabel,auto] {0.022} (S3);
+\draw[line width=1.3pt,draw=black,->] (S6) to[bend left=14] node[linklabel,auto] {0.016} (S5);
+\draw[line width=1.3pt,draw=black,->] (S6) to[bend left=14] node[linklabel,auto] {0.016} (S7);
+\draw[line width=1.3pt,draw=black,->] (S7) to[bend left=14] node[linklabel,auto] {0.016} (S5);
+\draw[line width=1.3pt,draw=black,->] (S7) to[bend left=14] node[linklabel,auto] {0.016} (S6);
+\end{tikzpicture}\end{adjustbox}\end{center}
+\begin{center}\begin{tikzpicture}
+\begin{axis}[ybar,width=.98\linewidth,height=6.3cm,ymin=0,ymajorgrids,grid style={gray!25},axis lines*=left,enlarge x limits={abs=.65},xtick=data,major x tick style={draw=none},x tick label style={rotate=90,font=\scriptsize},
+bar width=22.00pt,ylabel={Links},xlabel={Entropy},xticklabels={0-0.01,0.01-0.02,0.02-0.03}]
+\addplot[fill=working,draw=none] coordinates {(0,2) (1,10) (2,10)};
+\end{axis}\end{tikzpicture}\end{center}
+\clearpage
+\section*{Shannon Entropy}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[>={Stealth[length=2mm]}]
+\node[netnode] (S1) at (1.987,7.400) {1};
+\node[netnode] (S2) at (0.000,3.700) {2};
+\node[netnode] (S3) at (3.975,3.700) {3};
+\node[netnode] (S4) at (1.987,0.000) {4};
+\node[netnode] (S5) at (5.962,0.000) {5};
+\node[netnode] (S6) at (7.950,3.700) {6};
+\node[netnode] (S7) at (9.938,0.000) {7};
+\draw[line width=1.3pt,draw=black,->] (S1) to[bend left=14] node[linklabel,auto] {0.162} (S2);
+\draw[line width=1.3pt,draw=black,->] (S1) to[bend left=14] node[linklabel,auto] {0.162} (S3);
+\draw[line width=1.3pt,draw=black,->] (S2) to[bend left=14] node[linklabel,auto] {0.193} (S1);
+\draw[line width=1.3pt,draw=black,->] (S2) to[bend left=14] node[linklabel,auto] {0.175} (S3);
+\draw[line width=1.3pt,draw=black,->] (S2) to[bend left=14] node[linklabel,auto] {0.237} (S4);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.162} (S1);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.237} (S2);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.149} (S4);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.237} (S5);
+\draw[line width=1.3pt,draw=black,->] (S3) to[bend left=14] node[linklabel,auto] {0.206} (S6);
+\draw[line width=1.3pt,draw=black,->] (S4) to[bend left=14] node[linklabel,auto] {0.237} (S2);
+\draw[line width=1.3pt,draw=black,->] (S4) to[bend left=14] node[linklabel,auto] {0.118} (S3);
+\draw[line width=1.3pt,draw=black,->] (S4) to[bend left=14] node[linklabel,auto] {0.175} (S5);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.267} (S3);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.267} (S4);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.162} (S6);
+\draw[line width=1.3pt,draw=black,->] (S5) to[bend left=14] node[linklabel,auto] {0.162} (S7);
+\draw[line width=1.3pt,draw=black,->] (S6) to[bend left=14] node[linklabel,auto] {0.237} (S3);
+\draw[line width=1.3pt,draw=black,->] (S6) to[bend left=14] node[linklabel,auto] {0.193} (S5);
+\draw[line width=1.3pt,draw=black,->] (S6) to[bend left=14] node[linklabel,auto] {0.162} (S7);
+\draw[line width=1.3pt,draw=black,->] (S7) to[bend left=14] node[linklabel,auto] {0.224} (S5);
+\draw[line width=1.3pt,draw=black,->] (S7) to[bend left=14] node[linklabel,auto] {0.162} (S6);
+\end{tikzpicture}\end{adjustbox}\end{center}
+\begin{center}\begin{tikzpicture}
+\begin{axis}[ybar,width=.98\linewidth,height=6.3cm,ymin=0,ymajorgrids,grid style={gray!25},axis lines*=left,enlarge x limits={abs=.65},xtick=data,major x tick style={draw=none},x tick label style={rotate=90,font=\scriptsize},
+bar width=22.00pt,ylabel={Links},xlabel={Entropy},xticklabels={0-0.05,0.05-0.1,0.1-0.15,0.15-0.2,0.2-0.25,0.25-0.3}]
+\addplot[fill=working,draw=none] coordinates {(0,0) (1,0) (2,2) (3,11) (4,7) (5,2)};
+\end{axis}\end{tikzpicture}\end{center}
+\end{document}

@@ -1,0 +1,65 @@
+
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,mathtools,booktabs,adjustbox}
+\usepackage[left=1.5cm,right=2cm,top=1.5cm,bottom=2cm]{geometry}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+\definecolor{working}{RGB}{66,133,244}
+\definecolor{guard}{RGB}{150,150,150}
+\definecolor{scalelow}{RGB}{46,204,113}
+\definecolor{scalemid}{RGB}{241,196,15}
+\definecolor{scalehigh}{RGB}{231,76,60}
+\setlength\parindent{0pt}
+\tikzset{
+  netnode/.style={circle,draw,thick,fill=gray!10,minimum size=7mm,inner sep=1pt},
+  linklabel/.style={font=\scriptsize,inner sep=1pt,fill=white,fill opacity=.9,text opacity=1}
+}
+
+\title{Maximal Link Load Minimization - No Protection}
+\date{}\author{}
+\begin{document}\maketitle
+\section*{Test Matrices}
+Matrices 4 and 5 from G7 and IT10 use the traffic and link lengths compiled into the C executable. Every reported Python allocation serves all demands.
+\section*{Performance Parameters}
+Highest directed link load in Gb/s.
+\begin{center}
+\begin{tabular}{lrrrrr}\toprule
+Method & G7-4 & G7-5 & IT10-4 & IT10-5 & Mean \\
+\midrule
+C shortest path & 749 & 1169 & 819 & 1252 & 997.25 \\
+C no protection (best order) & 582 & 848 & 470 & 692 & 648.00 \\
+Bayesian optimization & 553 & 958 & 502 & 736 & 687.25 \\
+Supervised path ranking & 537 & 835 & 469 & 688 & 632.25 \\
+GNN repair & 544 & 841 & 437 & 652 & 618.50 \\
+Ranking and GNN repair & 536 & 835 & 468 & 667 & 626.50 \\
+Masked reinforcement learning & 536 & 845 & 476 & 706 & 640.75 \\
+MIP with column generation & 530 & 817 & 428 & 643 & 604.50 \\
+\bottomrule\end{tabular}
+\end{center}
+\section*{MIP with Column Generation}
+The time limit was 60 seconds per matrix. The synthetic GNN supplied the initial feasible solution. The LP relaxes the demand placement variables over the candidate routes and slot starts. The integer master uses the generated columns.
+\begin{center}
+\begin{tabular}{lrrrrr}\toprule
+Matrix & LP (Gb/s) & MIP (Gb/s) & Columns & Rounds & Seconds \\
+\midrule
+G7-4 & 528.667 & 530 & 210 & 1 & 2.46 \\
+G7-5 & 816.000 & 817 & 220 & 1 & 0.98 \\
+IT10-4 & 426.600 & 428 & 534 & 6 & 20.60 \\
+IT10-5 & 642.000 & 643 & 465 & 3 & 2.45 \\
+\bottomrule\end{tabular}
+\end{center}
+The LP bound applies to the configured candidate paths. The individual MIP reports record the pricing and termination status.
+\section*{Training}
+Bayesian optimization tuned the greedy solver on matrices 1--3 of each topology. The supervised ranking, GNN and masked RL runs used the locally trained models. Ranking and GNN repair applied those two models in sequence without additional training.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Model & Synthetic matrices & Seed \\
+\midrule
+Supervised path ranking & 2400 & 42 \\
+GNN repair & 2400 & 42 \\
+Masked reinforcement learning & 2400 & 42 \\
+\bottomrule\end{tabular}
+\end{center}
+\end{document}
